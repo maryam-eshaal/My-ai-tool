@@ -1,0 +1,98 @@
+# 🎓 StudyBuddy
+
+A lightweight, NotebookLM-style learning assistant built with Python, Streamlit and Groq.
+No OpenAI account, API key or library is needed.
+
+## Features
+- Upload PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JSON and HTML files
+- Chat with answers drawn from your files, with the retrieved passages shown
+- PowerPoint slides, only when you ask
+- Multiple choice, True/False and fill-in-the-blank quizzes with confetti and a final score
+- Interactive Plotly charts with Matplotlib PNG download
+- YouTube transcript to a two-voice podcast, downloadable as MP3
+
+## What it uses
+| Job | Tool |
+|---|---|
+| Language model | Qwen 3.8 27B (open-weight) on the Groq API |
+| Finding relevant passages | TF-IDF with scikit-learn (runs locally) |
+| Voices | `edge-tts` (open-source client for Microsoft's free online voices) |
+| Transcripts | `youtube-transcript-api` |
+
+## 1. Run it on your computer
+You need Python 3.10 or newer.
+
+```bash
+python -m venv .venv
+# Windows:      .venv\Scripts\activate
+# macOS/Linux:  source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+## 2. Add your Groq API key securely
+1. Create a free key at https://console.groq.com/keys
+2. In the project folder, create `.streamlit/secrets.toml`:
+
+```toml
+GROQ_API_KEY = "gsk_your_key_here"
+# Optional: change the model
+# GROQ_MODEL = "qwen/qwen3.8-27b"
+```
+
+3. Create a file named `.gitignore` so the key is never uploaded:
+
+```
+.streamlit/secrets.toml
+.venv/
+__pycache__/
+```
+
+You can also set a `GROQ_API_KEY` environment variable, or paste the key into the sidebar.
+Never write the key inside `app.py`.
+
+## 3. Put it on GitHub
+Create an empty repository on github.com, then run:
+
+```bash
+git init
+git add app.py requirements.txt README.md .gitignore
+git commit -m "Add StudyBuddy"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git push -u origin main
+```
+
+## 4. Deploy on Streamlit Community Cloud (free)
+1. Sign in at https://share.streamlit.io with GitHub.
+2. Choose **Create app**, then pick your repository, branch `main` and file `app.py`.
+3. Open **Advanced settings** and paste into **Secrets**:
+   `GROQ_API_KEY = "gsk_your_key_here"`
+4. Click **Deploy**.
+
+If you make the app public with your key in Secrets, every visitor uses your quota.
+To avoid that, leave Secrets empty so each visitor enters their own key.
+
+## Good to know
+- **Free limits:** Groq's free plan limits requests and tokens per minute and per day.
+  Check yours at https://console.groq.com/settings/limits
+- **Large files:** each request sends only the most relevant (or evenly sampled) passages,
+  about 9,000 characters. A "summary" of a long book covers samples, not every page.
+- **Keyword search:** questions match best when they use words found in your files,
+  in the same language.
+- **Grounding:** the model is told to use only your files, but no AI follows that perfectly.
+  Check important answers and quiz keys.
+- **Scanned PDFs and images:** there is no OCR.
+- **YouTube:** YouTube often blocks cloud servers, including Streamlit Cloud. Paste the
+  transcript into the Podcast tab when that happens.
+- **Voices:** `edge-tts` needs internet, sends the script text to Microsoft, and relies on an
+  unofficial free service that could change.
+- **Privacy:** passages from your files are sent to Groq. Do not upload confidential material.
+
+## Troubleshooting
+| Problem | Fix |
+|---|---|
+| Model not found or retired | Qwen 3.8 is a *preview* model on Groq. Set `GROQ_MODEL` to a current model from https://console.groq.com/docs/models (for example the open-weight `openai/gpt-oss-120b`, served by Groq with your Groq key) |
+| Rate limit message | Wait a minute, or try again the next day if the daily limit is used up |
+| Podcast voice fails | Run `pip install -U edge-tts` and retry |
+| Transcript fails | Paste the transcript manually |
